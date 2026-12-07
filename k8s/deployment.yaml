@@ -1,7 +1,9 @@
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: myshop
+  namespace: jenkins
 spec:
   replicas: 2
   selector:
@@ -12,12 +14,31 @@ spec:
       labels:
         app: myshop
     spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 101
+        runAsGroup: 101
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: myshop
-          image: 520819077072.dkr.ecr.ap-south-1.amazonaws.com/anil-docker
+          image: manuu008/myshop:latest
           ports:
-            - containerPort: 3000
+            - containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
           readinessProbe:
             httpGet:
-              path: /healthz
-              port: 3000
+              path: /
+              port: 8080
