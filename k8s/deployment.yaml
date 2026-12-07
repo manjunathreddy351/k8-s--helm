@@ -1,34 +1,31 @@
 
+
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: ecommerce
-  namespace: jenkins
 spec:
   replicas: 2
-
   selector:
     matchLabels:
       app: ecommerce
-
   template:
     metadata:
       labels:
         app: ecommerce
-
     spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 101
         runAsGroup: 101
+        fsGroup: 101
         seccompProfile:
           type: RuntimeDefault
 
       containers:
         - name: ecommerce
-          image: manuu008/myshop:latest
+          image: manuu008/myshop:20
           imagePullPolicy: Always
-
           ports:
             - containerPort: 8080
 
@@ -39,6 +36,21 @@ spec:
               drop:
                 - ALL
 
+          volumeMounts:
+            - name: nginx-cache
+              mountPath: /var/cache/nginx
+            - name: nginx-run
+              mountPath: /var/run
+            - name: nginx-tmp
+              mountPath: /tmp
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+
           resources:
             requests:
               cpu: 100m
@@ -47,12 +59,15 @@ spec:
               cpu: 500m
               memory: 512Mi
 
-          readinessProbe:
-            httpGet:
-              path: /
-              port: 8080
-            initialDelaySeconds: 10
-            periodSeconds: 5
+      volumes:
+        - name: nginx-cache
+          emptyDir: {}
+        - name: nginx-run
+          emptyDir: {}
+        - name: nginx-tmp
+          emptyDir: {}
+
+
 
 
             
