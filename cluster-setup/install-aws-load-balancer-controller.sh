@@ -1,58 +1,50 @@
-#!/bin/bash
 
+#!/bin/bash
 set -euo pipefail
 
-# Usage:
-# ./install-aws-load-balancer-controller.sh <EKS_CLUSTER_NAME> <AWS_REGION>
+# Usage: ./cluster-setup/install-aws-load-balancer-controller.sh CLUSTER_NAME REGION
 
-CLUSTER_NAME="${1:?Please provide the EKS cluster name}"
-AWS_REGION="${2:?Please provide the AWS region}"
+CLUSTER_NAME="${1:?Provide EKS cluster name}"
+AWS_REGION="${2:?Provide AWS region}"
 
-LBC_VERSION="v2.17.0"
-CERT_MANAGER_VERSION="v1.13.5"
+VERSION="v2.14.1"
+CERT_VERSION="v1.13.5"
 POLICY_NAME="AWSLoadBalancerControllerIAMPolicy"
 ROLE_NAME="AmazonEKSLoadBalancerControllerRole-${CLUSTER_NAME}"
 
-for cmd in aws kubectl eksctl curl perl; do
-  command -v "$cmd" >/dev/null 2>&1 || {
-    echo "ERROR: $cmd is not installed."
+for cmd in aws kubectl eksctl curl awk; do
+  command -v "$cmd" >/dev/null || {
+    echo "Missing required command: $cmd"
     exit 1
   }
 done
 
 ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
 POLICY_ARN="arn:aws:iam::${ACCOUNT_ID}:policy/${POLICY_NAME}"
-ROLE_ARN="arn:aws:iam::${ACCOUNT_ID}:role/${ROLE_NAME}"
-
 TEMP_DIR=$(mktemp -d)
 trap 'rm -rf "$TEMP_DIR"' EXIT
 
 echo "Updating kubeconfig..."
-aws eks update-kubeconfig \
-  --name "$CLUSTER_NAME" \
-  --region "$AWS_REGION"
+aws eks update-kubeconfig --name "$CLUSTER_NAME" --region "$AWS_REGION"
 
-echo "Associating IAM OIDC provider..."
+echo "Associating OIDC..."
 eksctl utils associate-iam-oidc-provider \
-  --cluster "$CLUSTER_NAME" \
-  --region "$AWS_REGION" \
-  --approve
+  --cluster "$CLUSTER_NAME" --region "$AWS_REGION" --approve
 
 echo "Checking IAM policy..."
-
 if ! aws iam get-policy --policy-arn "$POLICY_ARN" >/dev/null 2>&1; then
   curl -fsSL \
-    https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/main/docs/install/iam_policy.json \
+    "https://raw.githubusercontent.com/kubernetes-sigs/aws-load-balancer-controller/${VERSION}/docs/install/iam_policy.json" \
     -o "$TEMP_DIR/iam-policy.json"
 
   aws iam create-policy \
     --policy-name "$POLICY_NAME" \
     --policy-document "file://$TEMP_DIR/iam-policy.json"
 else
-  echo "IAM policy already exists. Reusing it."
+  echo "Reusing existing IAM policy."
 fi
 
-echo "Creating IAM role and Kubernetes service account..."
+echo "Creating controller IAM role and service account..."
 eksctl create iamserviceaccount \
   --cluster "$CLUSTER_NAME" \
   --region "$AWS_REGION" \
@@ -65,42 +57,42 @@ eksctl create iamserviceaccount \
 
 echo "Installing cert-manager..."
 kubectl apply --validate=false -f \
-  "https://github.com/jetstack/cert-manager/releases/download/${CERT_MANAGER_VERSION}/cert-manager.yaml"
+  "https://github.com/jetstack/cert-manager/releases/download/${CERT_VERSION}/cert-manager.yaml"
 
-echo "Downloading AWS Load Balancer Controller manifest..."
+kubectl rollout status deployment/cert-manager \
+  -n cert-manager --timeout=180s
+
+kubectl rollout status deployment/cert-manager-webhook \
+  -n cert-manager --timeout=180s
+
+echo "Downloading controller manifest..."
 curl -fsSL \
-  "https://github.com/kubernetes-sigs/aws-load-balancer-controller/releases/download/${LBC_VERSION}/v2_17_0_full.yaml" \
+  "https://github.com/kubernetes-sigs/aws-load-balancer-controller/releases/download/${VERSION}/v2_14_1_full.yaml" \
   -o "$TEMP_DIR/controller.yaml"
 
-echo "Setting EKS cluster name..."
-perl -pi -e "s/your-cluster-name/${CLUSTER_NAME}/g" \
-  "$TEMP_DIR/controller.yaml"
+# Remove the ServiceAccount document so its IAM annotation is preserved.
+awk 'BEGIN { RS="---"; ORS="---" }
+  !($0 ~ /kind: ServiceAccount/ &&
+    $0 ~ /name: aws-load-balancer-controller/) { print }' \
+  "$TEMP_DIR/controller.yaml" > "$TEMP_DIR/controller-clean.yaml"
+
+sed "s|your-cluster-name|${CLUSTER_NAME}|g" \
+  "$TEMP_DIR/controller-clean.yaml" > "$TEMP_DIR/controller-final.yaml"
 
 echo "Installing AWS Load Balancer Controller..."
-kubectl apply -f "$TEMP_DIR/controller.yaml"
-
-echo "Applying IAM role annotation..."
-kubectl annotate serviceaccount \
-  aws-load-balancer-controller \
-  -n kube-system \
-  "eks.amazonaws.com/role-arn=${ROLE_ARN}" \
-  --overwrite
-
-echo "Restarting controller..."
-kubectl rollout restart deployment/aws-load-balancer-controller \
-  -n kube-system
+kubectl apply -f "$TEMP_DIR/controller-final.yaml"
 
 echo "Installing ALB IngressClass..."
 curl -fsSL \
-  "https://github.com/kubernetes-sigs/aws-load-balancer-controller/releases/download/${LBC_VERSION}/v2_17_0_ingclass.yaml" \
+  "https://github.com/kubernetes-sigs/aws-load-balancer-controller/releases/download/${VERSION}/v2_14_1_ingclass.yaml" \
   -o "$TEMP_DIR/ingclass.yaml"
 
 kubectl apply -f "$TEMP_DIR/ingclass.yaml"
 
 echo "Waiting for controller..."
 kubectl rollout status deployment/aws-load-balancer-controller \
-  -n kube-system \
-  --timeout=180s
+  -n kube-system --timeout=300s
 
-echo "Installation completed!"
-kubectl get pods -n kube-system | grep aws-load-balancer-controller
+echo "Controller installation completed."
+kubectl get deployment aws-load-balancer-controller -n kube-system
+kubectl get serviceaccount aws-load-balancer-controller -n kube-system
