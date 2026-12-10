@@ -4,7 +4,7 @@ kind: Service
 metadata:
   name: ecommerce-service
 spec:
-  type: LoadBalancer
+  type: ClusterIP
   selector:
     app: ecommerce
   ports:
