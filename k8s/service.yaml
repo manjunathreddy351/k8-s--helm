@@ -3,7 +3,7 @@ kind: Service
 metadata:
   name: naruto-service
 spec:
-  type: ClusterIP
+  type: LoadBalancer
   selector:
     app: naruto
   ports:
