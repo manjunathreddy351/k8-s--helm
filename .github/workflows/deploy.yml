@@ -5,15 +5,23 @@ on:
   push:
     branches:
       - main
+
   workflow_dispatch:
+    inputs:
+      cluster_name:
+        description: "EKS cluster name (leave empty for auto-detect)"
+        required: false
+        type: string
+      ecr_repository:
+        description: "ECR repository name (leave empty for auto-detect)"
+        required: false
+        type: string
 
 permissions:
   contents: read
 
 env:
   AWS_REGION: ap-south-2
-  ECR_REPOSITORY: naruto
-  EKS_CLUSTER_NAME: demo-eks
 
 jobs:
   deploy:
@@ -31,6 +39,57 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: ${{ env.AWS_REGION }}
 
+      - name: Detect EKS Cluster
+        id: cluster
+        env:
+          INPUT_CLUSTER: ${{ inputs.cluster_name }}
+        run: |
+          if [ -n "$INPUT_CLUSTER" ]; then
+            CLUSTER_NAME="$INPUT_CLUSTER"
+          else
+            CLUSTERS=$(aws eks list-clusters \
+              --region "$AWS_REGION" \
+              --query 'clusters' --output text)
+
+            COUNT=$(echo "$CLUSTERS" | wc -w)
+
+            if [ "$COUNT" -ne 1 ]; then
+              echo "Expected one EKS cluster, found $COUNT."
+              echo "$CLUSTERS"
+              exit 1
+            fi
+
+            CLUSTER_NAME="$CLUSTERS"
+          fi
+
+          echo "name=$CLUSTER_NAME" >> "$GITHUB_OUTPUT"
+
+      - name: Detect ECR Repository
+        id: ecr
+        env:
+          INPUT_REPOSITORY: ${{ inputs.ecr_repository }}
+        run: |
+          if [ -n "$INPUT_REPOSITORY" ]; then
+            REPOSITORY="$INPUT_REPOSITORY"
+          else
+            REPOSITORIES=$(aws ecr describe-repositories \
+              --region "$AWS_REGION" \
+              --query 'repositories[].repositoryName' \
+              --output text)
+
+            COUNT=$(echo "$REPOSITORIES" | wc -w)
+
+            if [ "$COUNT" -ne 1 ]; then
+              echo "Expected one ECR repository, found $COUNT."
+              echo "$REPOSITORIES"
+              exit 1
+            fi
+
+            REPOSITORY="$REPOSITORIES"
+          fi
+
+          echo "name=$REPOSITORY" >> "$GITHUB_OUTPUT"
+
       - name: Login to Amazon ECR
         id: login-ecr
         uses: aws-actions/amazon-ecr-login@v2
@@ -38,31 +97,41 @@ jobs:
       - name: Build Docker Image
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          ECR_REPOSITORY: ${{ steps.ecr.outputs.name }}
           IMAGE_TAG: ${{ github.sha }}
         run: |
-          docker build -t $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
+          docker build -t "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG" .
 
       - name: Push Docker Image
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          ECR_REPOSITORY: ${{ steps.ecr.outputs.name }}
           IMAGE_TAG: ${{ github.sha }}
         run: |
-          docker push $ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+          docker push "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+
+      - name: Install kubectl
+        uses: azure/setup-kubectl@v4
 
       - name: Configure kubectl
+        env:
+          CLUSTER_NAME: ${{ steps.cluster.outputs.name }}
         run: |
           aws eks update-kubeconfig \
-            --region $AWS_REGION \
-            --name $EKS_CLUSTER_NAME
+            --region "$AWS_REGION" \
+            --name "$CLUSTER_NAME"
 
       - name: Deploy to EKS
         env:
           ECR_REGISTRY: ${{ steps.login-ecr.outputs.registry }}
+          ECR_REPOSITORY: ${{ steps.ecr.outputs.name }}
           IMAGE_TAG: ${{ github.sha }}
         run: |
           kubectl apply -f k8s/
+
           kubectl set image deployment/naruto \
-            naruto=$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
+            naruto="$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+
           kubectl rollout status deployment/naruto
 
       - name: Show deployment
