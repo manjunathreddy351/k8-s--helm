@@ -20,5 +20,5 @@ spec:
             - containerPort: {{ .Values.containerPort }}
           readinessProbe:
             httpGet:
-              path: /healthz
+              path: /
               port: {{ .Values.containerPort }}
