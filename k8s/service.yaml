@@ -1,12 +1,11 @@
-
 apiVersion: v1
 kind: Service
 metadata:
-  name: ecommerce-service
+  name: naruto-service
 spec:
   type: ClusterIP
   selector:
-    app: ecommerce
+    app: naruto
   ports:
     - name: http
       port: 80
