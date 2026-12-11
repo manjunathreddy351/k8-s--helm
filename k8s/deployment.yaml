@@ -14,7 +14,6 @@ spec:
     spec:
       containers:
         - name: naruto
-          image: myapp:latest
-          imagePullPolicy: Always
+          image: 149901539889.dkr.ecr.ap-south-2.amazonaws.com/naruto:1.0
           ports:
-            - containerPort: 80
+            - containerPort: 8080
