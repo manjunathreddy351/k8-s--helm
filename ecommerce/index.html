@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,88 +5,553 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#090b12">
 <title>BANKAI STREAM — Movies, Series & Anime</title>
+
 <style>
-:root{--bg:#080a11;--panel:#111522;--muted:#9aa3b5;--text:#f7f8fc;--red:#f0445e;--line:rgba(255,255,255,.09)}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,Arial,sans-serif}
-button,input{font:inherit}
-button{cursor:pointer}
-.topbar{height:74px;position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:34px;padding:0 5.5%;background:linear-gradient(180deg,rgba(5,7,12,.97),rgba(5,7,12,.72));backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.05)}
-.brand{font-weight:950;letter-spacing:1.2px;font-size:22px;white-space:nowrap}
-.brand span{color:var(--red)}
-nav{display:flex;gap:24px;align-items:center}
-nav a{color:#c6cad4;text-decoration:none;font-size:14px;font-weight:650}
-nav a:hover,nav a.active{color:white}
-.top-actions{margin-left:auto;display:flex;align-items:center;gap:16px}
-.search-wrap{position:relative}
-.search-wrap input{width:220px;background:#171b27;border:1px solid var(--line);border-radius:22px;color:white;padding:10px 15px 10px 37px;outline:none}
-.search-wrap:before{content:"⌕";position:absolute;left:14px;top:5px;color:#aab1c0;font-size:23px}
-.profile{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#fa4760,#7639aa);font-weight:800}
-.hero{min-height:610px;padding:170px 7% 90px;display:flex;align-items:flex-end;position:relative;overflow:hidden;background:linear-gradient(90deg,#080a11 0%,rgba(8,10,17,.92) 27%,rgba(8,10,17,.35) 65%,rgba(8,10,17,.25)),linear-gradient(0deg,#080a11 0%,transparent 55%),url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=2000&q=85') center 35%/cover}
-.hero:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 76% 35%,rgba(240,68,94,.16),transparent 32%);pointer-events:none}
-.hero-content{position:relative;z-index:1;max-width:610px}
-.eyebrow{color:#ff7185;font-weight:850;letter-spacing:3px;font-size:11px;text-transform:uppercase}
-.hero h1{font-size:clamp(42px,6vw,76px);line-height:.98;letter-spacing:-2.8px;margin:17px 0}
-.hero p{color:#c4c8d2;line-height:1.7;max-width:520px;font-size:15px}
-.meta{display:flex;gap:12px;align-items:center;color:#d6d9e0;font-size:13px;margin:20px 0}
-.pill{border:1px solid rgba(255,255,255,.25);padding:4px 8px;border-radius:4px;font-size:11px}
-.actions{display:flex;gap:12px;margin-top:25px}
-.btn{border:0;border-radius:6px;padding:13px 21px;font-weight:800}
-.btn-primary{background:var(--red);color:white;box-shadow:0 8px 30px rgba(240,68,94,.25)}
-.btn-secondary{background:rgba(255,255,255,.12);color:white;border:1px solid rgba(255,255,255,.16)}
-.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
-main{padding:0 5.5% 65px}
-.section{margin:30px 0 42px}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:17px}
-.section h2{font-size:21px;margin:0;letter-spacing:-.4px}
-.section-head small{color:var(--muted)}
-.filters{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
-.filter{background:#151a27;color:#c4cad5;border:1px solid var(--line);border-radius:20px;padding:7px 13px;font-size:12px}
-.filter.active{background:rgba(240,68,94,.16);border-color:var(--red);color:#fff}
-.grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:17px}
-.card{min-width:0;cursor:pointer;transition:transform .2s}
-.card:hover{transform:translateY(-5px)}
-.poster{height:245px;border-radius:9px;overflow:hidden;position:relative;background:#1b2030}
-.poster img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s}
-.card:hover .poster img{transform:scale(1.06)}
-.poster:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.65))}
-.tag{position:absolute;z-index:1;top:10px;left:10px;background:rgba(8,10,17,.8);padding:5px 7px;border-radius:4px;font-size:10px;font-weight:800}
-.card h3{font-size:14px;margin:10px 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card .sub{font-size:11px;color:var(--muted)}
-.empty{display:none;color:var(--muted);padding:25px 0}
-.banner{border:1px solid var(--line);border-radius:13px;padding:27px 30px;background:linear-gradient(110deg,rgba(240,68,94,.18),rgba(89,61,145,.12)),#111522;display:flex;align-items:center;justify-content:space-between;gap:20px}
-.banner h2{margin:0 0 7px}
-.banner p{margin:0;color:var(--muted);font-size:13px}
-.footer{border-top:1px solid var(--line);padding:28px 5.5%;color:#737d90;font-size:12px;display:flex;justify-content:space-between;gap:15px}
-.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:50;align-items:center;justify-content:center;padding:20px}
-.modal.open{display:flex}
-.modal-box{width:min(780px,100%);background:#111522;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 25px 90px #000}
-.modal-hero{height:280px;position:relative;background:#202638}
-.modal-hero img{width:100%;height:100%;object-fit:cover;opacity:.72}
-.modal-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#111522,transparent 85%)}
-.close{position:absolute;z-index:2;right:15px;top:15px;border:0;border-radius:50%;width:36px;height:36px;background:#111b;color:white;font-size:22px}
-.modal-info{padding:0 25px 25px;position:relative;margin-top:-35px;z-index:1}
-.modal-info h2{font-size:30px;margin:0 0 9px}
-.modal-info p{color:#b9c0ce;line-height:1.65;font-size:14px}
-.player{display:none;background:#000;padding:12px}
-.player video{width:100%;max-height:420px}
-.toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:#202638;border:1px solid var(--line);padding:11px 16px;border-radius:8px;display:none;z-index:70;font-size:13px}
-@media(max-width:1050px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.poster{height:225px}.topbar{gap:20px;padding:0 4%}}
-@media(max-width:700px){.topbar{height:64px;padding:0 4%;gap:12px}.brand{font-size:18px}nav{display:none}.search-wrap input{width:145px}.hero{min-height:590px;padding:150px 6% 65px;background-position:60% center}.hero h1{font-size:48px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.poster{height:235px}main{padding:0 4% 45px}.section{margin:25px 0 35px}.banner{align-items:flex-start;flex-direction:column}.footer{flex-direction:column}}
+:root {
+  --bg:#070910;
+  --panel:#141824;
+  --text:#f7f8fc;
+  --muted:#a3aabc;
+  --accent:#f0445e;
+  --line:rgba(255,255,255,.1);
+}
+
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+
+button,input { font:inherit; }
+button { cursor:pointer; }
+
+.topbar {
+  position:sticky;
+  top:0;
+  z-index:20;
+  min-height:70px;
+  display:flex;
+  align-items:center;
+  gap:34px;
+  padding:0 5%;
+  background:rgba(8,10,17,.94);
+  border-bottom:1px solid var(--line);
+  backdrop-filter:blur(14px);
+}
+
+.brand {
+  font-size:23px;
+  font-weight:950;
+  letter-spacing:1.4px;
+  white-space:nowrap;
+}
+
+.brand span { color:var(--accent); }
+
+nav {
+  display:flex;
+  align-items:center;
+  gap:23px;
+}
+
+nav a {
+  color:#c8cbd5;
+  text-decoration:none;
+  font-size:14px;
+  font-weight:650;
+  position:relative;
+  padding:26px 0;
+}
+
+nav a:hover { color:white; }
+
+nav a::after {
+  content:"";
+  position:absolute;
+  left:0;
+  right:100%;
+  bottom:17px;
+  height:2px;
+  background:var(--accent);
+  transition:right .2s;
+}
+
+nav a:hover::after { right:0; }
+
+.top-actions {
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  gap:14px;
+}
+
+.search-wrap input {
+  width:min(250px,30vw);
+  padding:10px 15px;
+  color:white;
+  background:#191e2b;
+  border:1px solid var(--line);
+  border-radius:22px;
+  outline:none;
+}
+
+.search-wrap input:focus { border-color:var(--accent); }
+
+.profile {
+  width:35px;
+  height:35px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:linear-gradient(135deg,#fa4760,#7639aa);
+  font-weight:800;
+}
+
+.hero {
+  min-height:650px;
+  display:flex;
+  align-items:end;
+  padding:110px max(7%,calc((100% - 1280px)/2)) 88px;
+  position:relative;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 78% 25%,rgba(240,68,94,.28),transparent 26%),
+    radial-gradient(ellipse at 85% 72%,rgba(69,100,200,.34),transparent 35%),
+    linear-gradient(105deg,#090b12 5%,rgba(9,11,18,.92) 42%,rgba(9,11,18,.25) 100%),
+    linear-gradient(135deg,#1a2340,#32213d 58%,#090b12);
+}
+
+.hero::before {
+  content:"";
+  position:absolute;
+  width:min(42vw,560px);
+  aspect-ratio:2/3;
+  right:10%;
+  top:8%;
+  border-radius:18px;
+  opacity:.2;
+  transform:rotate(7deg);
+  background:linear-gradient(145deg,rgba(255,255,255,.25),transparent 38%),
+    linear-gradient(35deg,#11182c,#b43d5c 52%,#263d70);
+  box-shadow:0 35px 100px #000;
+}
+
+.hero-content {
+  max-width:650px;
+  position:relative;
+  z-index:1;
+}
+
+.eyebrow {
+  color:#ff8293;
+  font-size:11px;
+  font-weight:850;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+}
+
+.eyebrow::before {
+  content:"";
+  width:22px;
+  height:2px;
+  background:var(--accent);
+}
+
+.hero h1 {
+  margin:16px 0;
+  font-size:clamp(50px,7vw,88px);
+  line-height:.98;
+  letter-spacing:-4px;
+  text-shadow:0 8px 40px #0008;
+}
+
+.hero p {
+  max-width:520px;
+  color:#c4c8d2;
+  font-size:16px;
+  line-height:1.7;
+}
+
+.hero-actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:25px;
+}
+
+.btn {
+  border:0;
+  border-radius:8px;
+  padding:14px 21px;
+  font-weight:800;
+  transition:transform .2s,filter .2s;
+}
+
+.btn:hover {
+  transform:translateY(-2px);
+  filter:brightness(1.08);
+}
+
+.primary {
+  background:var(--accent);
+  color:white;
+  box-shadow:0 8px 24px rgba(240,68,94,.22);
+}
+
+.secondary {
+  background:rgba(255,255,255,.13);
+  color:white;
+  border:1px solid var(--line);
+}
+
+main {
+  max-width:1440px;
+  margin:auto;
+  padding:22px 5.5% 65px;
+}
+
+.section {
+  margin:42px 0 58px;
+  scroll-margin-top:85px;
+}
+
+.section-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  gap:15px;
+  margin-bottom:18px;
+}
+
+.section h2 {
+  margin:0;
+  font-size:25px;
+  letter-spacing:-.4px;
+}
+
+.section-head small { color:var(--muted); }
+
+.filters {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-bottom:18px;
+}
+
+.filter {
+  padding:9px 16px;
+  border-radius:20px;
+  color:#c4cad5;
+  background:#151a27;
+  border:1px solid var(--line);
+  font-size:12px;
+  transition:all .2s;
+}
+
+.filter:hover {
+  border-color:rgba(240,68,94,.65);
+  color:white;
+}
+
+.filter.active {
+  background:rgba(240,68,94,.18);
+  border-color:var(--accent);
+  color:white;
+  box-shadow:0 0 18px rgba(240,68,94,.12);
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:20px;
+}
+
+.card {
+  min-width:0;
+  cursor:pointer;
+  position:relative;
+  transition:transform .2s;
+}
+
+.card:hover { transform:translateY(-5px); }
+
+.poster {
+  height:auto;
+  aspect-ratio:2/3;
+  overflow:hidden;
+  position:relative;
+  border-radius:12px;
+  border:1px solid rgba(255,255,255,.07);
+  background:linear-gradient(145deg,#252b42,#111522 60%,#5b233d);
+  box-shadow:0 12px 30px rgba(0,0,0,.22);
+}
+
+.poster img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  transition:transform .35s;
+}
+
+.card:hover .poster img { transform:scale(1.06); }
+
+.poster:after {
+  content:"";
+  position:absolute;
+  inset:45% 0 0;
+  background:linear-gradient(transparent,rgba(0,0,0,.65));
+  pointer-events:none;
+}
+
+.card:hover .poster {
+  box-shadow:0 18px 42px rgba(0,0,0,.48),
+    0 0 0 1px rgba(240,68,94,.45);
+}
+
+.tag {
+  position:absolute;
+  z-index:1;
+  top:10px;
+  left:10px;
+  padding:5px 7px;
+  border-radius:4px;
+  background:rgba(8,10,17,.85);
+  font-size:10px;
+  font-weight:800;
+}
+
+.card h3 {
+  margin:12px 0 4px;
+  font-size:14px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.sub {
+  color:var(--muted);
+  font-size:11px;
+}
+
+.empty {
+  display:none;
+  color:var(--muted);
+  padding:24px 0;
+}
+
+.banner {
+  margin:55px 0 25px;
+  padding:34px 38px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:
+    radial-gradient(ellipse at 90% 0%,rgba(240,68,94,.2),transparent 45%),
+    linear-gradient(110deg,#171d30,#111521);
+}
+
+.banner h2 {
+  margin:0 0 7px;
+  font-size:26px;
+}
+
+.banner p {
+  margin:0;
+  color:var(--muted);
+  font-size:13px;
+}
+
+footer {
+  max-width:1440px;
+  margin:auto;
+  border-top:1px solid var(--line);
+  padding:28px 5.5%;
+  color:#7f899c;
+  font-size:12px;
+  display:flex;
+  justify-content:space-between;
+  gap:15px;
+}
+
+.modal {
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:50;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:rgba(0,0,0,.84);
+}
+
+.modal.open { display:flex; }
+
+.modal-box {
+  width:min(780px,100%);
+  max-height:90vh;
+  overflow:auto;
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:14px;
+  box-shadow:0 25px 90px #000;
+}
+
+.modal-hero {
+  height:310px;
+  position:relative;
+  background:linear-gradient(145deg,#252b42,#111522 60%,#5b233d);
+}
+
+.modal-hero img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  opacity:.72;
+}
+
+.modal-hero:after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(0deg,var(--panel),transparent 85%);
+}
+
+.close {
+  position:absolute;
+  z-index:2;
+  right:15px;
+  top:15px;
+  width:36px;
+  height:36px;
+  border:0;
+  border-radius:50%;
+  background:#111b;
+  color:white;
+  font-size:22px;
+}
+
+.modal-info {
+  padding:0 25px 25px;
+  position:relative;
+  margin-top:-30px;
+  z-index:1;
+}
+
+.modal-info h2 {
+  margin:8px 0;
+  font-size:30px;
+}
+
+.modal-info p {
+  color:#b9c0ce;
+  line-height:1.65;
+  font-size:14px;
+}
+
+.player {
+  display:none;
+  padding:12px;
+  background:#000;
+}
+
+.player video {
+  width:100%;
+  max-height:420px;
+}
+
+.toast {
+  display:none;
+  position:fixed;
+  z-index:70;
+  bottom:25px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:11px 16px;
+  border-radius:8px;
+  background:#202638;
+  border:1px solid var(--line);
+  font-size:13px;
+}
+
+@media(max-width:1100px) {
+  .grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .topbar { gap:20px; }
+}
+
+@media(max-width:700px) {
+  .topbar {
+    min-height:64px;
+    padding:0 4%;
+    gap:12px;
+  }
+
+  .brand { font-size:17px; }
+  nav { display:none; }
+  .search-wrap input { width:145px; }
+
+  .hero {
+    min-height:570px;
+    padding:90px 6% 60px;
+  }
+
+  .hero::before {
+    width:65vw;
+    right:-12%;
+    top:10%;
+    opacity:.12;
+  }
+
+  .hero h1 {
+    font-size:48px;
+    letter-spacing:-2px;
+  }
+
+  main { padding:0 4% 45px; }
+
+  .grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:16px;
+  }
+
+  .section h2 { font-size:21px; }
+
+  .banner,footer {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+
+  .banner { padding:25px; }
+}
 </style>
 </head>
+
 <body>
+
 <header class="topbar">
   <div class="brand">BANKAI <span>STREAM</span></div>
-  <nav>
-    <a class="active" href="#home">Home</a>
+
+  <nav aria-label="Main navigation">
+    <a href="#home">Home</a>
     <a href="#movies">Movies</a>
     <a href="#series">TV Shows</a>
     <a href="#anime">Anime</a>
   </nav>
+
   <div class="top-actions">
-    <div class="search-wrap"><input id="search" type="search" placeholder="Search titles..." aria-label="Search titles"></div>
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="Search titles..." aria-label="Search titles">
+    </div>
     <div class="profile" title="Guest profile">B</div>
   </div>
 </header>
@@ -95,172 +559,368 @@ main{padding:0 5.5% 65px}
 <section class="hero" id="home">
   <div class="hero-content">
     <div class="eyebrow">Your next obsession starts here</div>
+
     <h1>THE WORLD<br>IS YOURS<br>TO STREAM.</h1>
-    <div class="meta"><span>Featured collection</span><span class="pill">MOVIES · SERIES · ANIME</span><span>2026</span></div>
-    <p>Discover unforgettable stories, epic adventures and new worlds. Explore a hand-picked collection of movies, series and anime in one place.</p>
-    <div class="actions">
-      <button class="btn btn-primary" onclick="showFeatured()">▶ &nbsp; Explore featured</button>
-      <button class="btn btn-secondary" onclick="document.getElementById('trending').scrollIntoView()">＋ &nbsp; Browse collection</button>
+
+    <p>
+      Discover unforgettable stories, explore cinematic worlds,
+      and find your next obsession across movies, series and anime.
+    </p>
+
+    <div class="hero-actions">
+      <button class="btn primary" onclick="showFeatured()">▶ Explore featured</button>
+      <button class="btn secondary" onclick="document.getElementById('trending').scrollIntoView()">＋ Browse collection</button>
     </div>
   </div>
 </section>
 
 <main>
-  <section class="section" id="trending">
-    <div class="section-head"><h2>Trending now</h2><small>Popular picks for you</small></div>
-    <div class="filters" id="filters">
-      <button class="filter active" data-filter="All">All</button>
-      <button class="filter" data-filter="Movie">Movies</button>
-      <button class="filter" data-filter="Series">TV Shows</button>
-      <button class="filter" data-filter="Anime">Anime</button>
-    </div>
-    <div class="grid" id="catalog"></div>
-    <div class="empty" id="empty">No titles match your search. Try another title.</div>
-  </section>
 
-  <section class="section" id="movies">
-    <div class="section-head"><h2>Movie night</h2><small>Big stories. Bigger screens.</small></div>
-    <div class="grid" id="movieGrid"></div>
-  </section>
-  <section class="section" id="series">
-    <div class="section-head"><h2>Series to binge</h2><small>One more episode?</small></div>
-    <div class="grid" id="seriesGrid"></div>
-  </section>
-  <section class="section" id="anime">
-    <div class="section-head"><h2>Anime universe</h2><small>Enter another world.</small></div>
-    <div class="grid" id="animeGrid"></div>
-  </section>
+<section class="section" id="trending">
+  <div class="section-head">
+    <h2>Trending now</h2>
+    <small>Hand-picked favourites</small>
+  </div>
 
-  <section class="banner">
-    <div><h2>Find your next favorite.</h2><p>Search the collection and explore movies, series and anime in one place.</p></div>
-    <button class="btn btn-primary" onclick="document.getElementById('search').focus()">Explore titles</button>
-  </section>
+  <div class="filters" id="filters">
+    <button class="filter active" data-filter="All">All</button>
+    <button class="filter" data-filter="Movie">Movies</button>
+    <button class="filter" data-filter="Series">TV Shows</button>
+    <button class="filter" data-filter="Anime">Anime</button>
+  </div>
+
+  <div class="grid" id="catalog"></div>
+  <div class="empty" id="empty">No titles match your search.</div>
+</section>
+
+<section class="section" id="movies">
+  <div class="section-head">
+    <h2>Movie night</h2>
+    <small>Blockbusters worth your time.</small>
+  </div>
+  <div class="grid" id="movieGrid"></div>
+</section>
+
+<section class="section" id="series">
+  <div class="section-head">
+    <h2>Series to binge</h2>
+    <small>Your next binge starts here.</small>
+  </div>
+  <div class="grid" id="seriesGrid"></div>
+</section>
+
+<section class="section" id="anime">
+  <div class="section-head">
+    <h2>Anime universe</h2>
+    <small>Explore legendary anime worlds.</small>
+  </div>
+  <div class="grid" id="animeGrid"></div>
+</section>
+
+<section class="banner">
+  <div>
+    <h2>Find your next favorite.</h2>
+    <p>Search the collection and explore movies, series and anime in one place.</p>
+  </div>
+  <button class="btn primary" onclick="document.getElementById('search').focus()">Explore titles</button>
+</section>
+
 </main>
 
-<footer class="footer">
+<footer>
   <span>© 2026 BANKAI STREAM. Demo entertainment catalogue.</span>
   <span>Independent fan-style demo · No subscriptions or accounts</span>
 </footer>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
- <div class="modal-box">
-  <div class="modal-hero">
-    <img id="modalImage" alt="">
-    <button class="close" onclick="closeModal()" aria-label="Close">×</button>
-  </div>
-  <div class="modal-info">
-    <div class="eyebrow" id="modalType"></div>
-    <h2 id="modalTitle"></h2>
-    <div class="meta" id="modalMeta"></div>
-    <p id="modalDescription"></p>
-    <div class="actions">
-      <button class="btn btn-primary" onclick="playDemo()">▶ &nbsp; Play demo</button>
-      <button class="btn btn-secondary" onclick="closeModal()">Close</button>
+  <div class="modal-box">
+
+    <div class="modal-hero">
+      <img id="modalImage" alt="">
+      <button class="close" onclick="closeModal()">×</button>
     </div>
+
+    <div class="modal-info">
+      <div class="eyebrow" id="modalType"></div>
+      <h2 id="modalTitle"></h2>
+      <div class="sub" id="modalMeta"></div>
+      <p id="modalDescription"></p>
+
+      <div class="hero-actions">
+        <button class="btn primary" onclick="playDemo()">▶ Play sample video</button>
+        <button class="btn secondary" onclick="closeModal()">Close</button>
+      </div>
+    </div>
+
+    <div class="player" id="player">
+      <video controls playsinline src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"></video>
+    </div>
+
   </div>
-  <div class="player" id="player">
-    <video controls playsinline src="https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"></video>
-  </div>
- </div>
 </div>
+
 <div class="toast" id="toast"></div>
 
 <script>
-const titles=[
- {name:"The Last Horizon",type:"Movie",year:"2025",rating:"8.7",genre:"Sci-Fi · Adventure",desc:"A daring crew journeys beyond the edge of known space and discovers a signal that could change humanity forever.",img:"https://images.unsplash.com/photo-1446776811953-b23d57bd21aa?auto=format&fit=crop&w=700&q=85",tag:"FEATURED"},
- {name:"Shadow Protocol",type:"Movie",year:"2024",rating:"8.2",genre:"Action · Thriller",desc:"An elite operative has one night to uncover a conspiracy hiding in plain sight.",img:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=700&q=85",tag:"HOT"},
- {name:"Neon City",type:"Series",year:"2025",rating:"9.0",genre:"Drama · Mystery",desc:"In a city that never sleeps, every secret has a price and every choice leaves a mark.",img:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=700&q=85",tag:"NEW"},
- {name:"The Deep Blue",type:"Movie",year:"2023",rating:"8.1",genre:"Adventure · Drama",desc:"A marine explorer follows a mysterious map into an untouched part of the ocean.",img:"https://images.unsplash.com/photo-1518837695005-2083093ee35b?auto=format&fit=crop&w=700&q=85",tag:"POPULAR"},
- {name:"Ronin: Awakening",type:"Anime",year:"2025",rating:"9.4",genre:"Anime · Action",desc:"A young warrior discovers an ancient power and sets out to protect a world on the brink.",img:"https://images.unsplash.com/photo-1578632767115-351059e914e7?auto=format&fit=crop&w=700&q=85",tag:"TOP RATED"},
- {name:"Beyond the Stars",type:"Series",year:"2024",rating:"8.6",genre:"Sci-Fi · Series",desc:"A small colony faces impossible odds on a distant planet where nothing is as it seems.",img:"https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=700&q=85",tag:"SERIES"},
- {name:"Crimson Blade",type:"Anime",year:"2024",rating:"9.1",genre:"Anime · Fantasy",desc:"A swordswoman searches for the truth behind a legendary blade and the kingdom that fears it.",img:"https://images.unsplash.com/photo-1578632767115-351059e914e7?auto=format&fit=crop&w=700&q=85",tag:"FAN FAV"},
- {name:"Wild Frontier",type:"Movie",year:"2022",rating:"7.9",genre:"Western · Drama",desc:"Two strangers cross a vast frontier, each running from a past they cannot outride.",img:"https://images.unsplash.com/photo-1473448912268-2022ce9509d8?auto=format&fit=crop&w=700&q=85",tag:"MOVIE"},
- {name:"Parallel",type:"Series",year:"2025",rating:"8.8",genre:"Mystery · Sci-Fi",desc:"A detective finds evidence that another version of her city exists just beyond reality.",img:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=700&q=85",tag:"NEW"},
- {name:"Spirit of the Wild",type:"Anime",year:"2023",rating:"8.9",genre:"Anime · Fantasy",desc:"A quiet village apprentice discovers a bond with ancient spirits of the forest.",img:"https://images.unsplash.com/photo-1511497584788-876760111969?auto=format&fit=crop&w=700&q=85",tag:"ANIME"},
- {name:"Velocity",type:"Movie",year:"2024",rating:"8.0",genre:"Action · Sport",desc:"A gifted driver risks everything for one final shot at the championship.",img:"https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=85",tag:"ACTION"},
- {name:"Afterlight",type:"Series",year:"2023",rating:"8.4",genre:"Drama · Mystery",desc:"Years after a blackout, a family uncovers the truth about what happened that night.",img:"https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=700&q=85",tag:"BINGE"}
+const titles = [
+  {
+    name:"Inception",type:"Movie",year:"2010",rating:"8.8",
+    genre:"Sci-Fi · Thriller",
+    desc:"A skilled thief enters dreams to steal secrets and is given one final impossible task.",
+    img:"https://image.tmdb.org/t/p/w500/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg",
+    tag:"FEATURED"
+  },
+  {
+    name:"Interstellar",type:"Movie",year:"2014",rating:"8.7",
+    genre:"Sci-Fi · Adventure",
+    desc:"Explorers travel beyond this galaxy to find a future for humanity.",
+    img:"https://image.tmdb.org/t/p/w500/gEU2QniE6E77NI6lCU6MxlNBvIx.jpg",
+    tag:"HOT"
+  },
+  {
+    name:"Stranger Things",type:"Series",year:"2016",rating:"8.7",
+    genre:"Drama · Fantasy · Horror",
+    desc:"A group of friends uncover supernatural mysteries in their small town.",
+    img:"https://image.tmdb.org/t/p/w500/49WJfeN0moxb9IPfGn8AIqMGskD.jpg",
+    tag:"NEW"
+  },
+  {
+    name:"The Dark Knight",type:"Movie",year:"2008",rating:"9.0",
+    genre:"Action · Crime · Drama",
+    desc:"Batman faces a criminal mastermind who plunges Gotham into chaos.",
+    img:"https://image.tmdb.org/t/p/w500/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
+    tag:"POPULAR"
+  },
+  {
+    name:"Attack on Titan",type:"Anime",year:"2013",rating:"9.1",
+    genre:"Anime · Action · Drama",
+    desc:"Humanity fights for survival against gigantic humanoid Titans.",
+    img:"https://image.tmdb.org/t/p/w500/hTP1DtLGFanxQ5kUXi4LzG9aw1.jpg",
+    tag:"TOP RATED"
+  },
+  {
+    name:"Breaking Bad",type:"Series",year:"2008",rating:"9.5",
+    genre:"Crime · Drama · Thriller",
+    desc:"A chemistry teacher turns to producing drugs after a life-changing diagnosis.",
+    img:"https://image.tmdb.org/t/p/w500/ggFHVNu6YYI5L9pCfOacjizRGt.jpg",
+    tag:"SERIES"
+  },
+  {
+    name:"Demon Slayer",type:"Anime",year:"2019",rating:"8.6",
+    genre:"Anime · Action · Fantasy",
+    desc:"A young swordsman joins the Demon Slayer Corps to save his sister.",
+    img:"https://image.tmdb.org/t/p/w500/xUfRZu2mi8jH6SzQEJGP6pZO5hd.jpg",
+    tag:"FAN FAV"
+  },
+  {
+    name:"Joker",type:"Movie",year:"2019",rating:"8.4",
+    genre:"Crime · Drama · Thriller",
+    desc:"A struggling comedian descends into a life of crime in Gotham City.",
+    img:"https://image.tmdb.org/t/p/w500/udDclJoHjfjb8Ekgsd4FDteOkCU.jpg",
+    tag:"MOVIE"
+  },
+  {
+    name:"Spider-Man: No Way Home",type:"Movie",year:"2021",rating:"8.2",
+    genre:"Action · Adventure · Sci-Fi",
+    desc:"Peter Parker asks for help when his identity is revealed, with unexpected consequences.",
+    img:"https://image.tmdb.org/t/p/w500/1g0dhYtq4irTY1GPXvft6k4YLjm.jpg",
+    tag:"NEW"
+  },
+  {
+    name:"Spirited Away",type:"Anime",year:"2001",rating:"8.6",
+    genre:"Anime · Adventure · Fantasy",
+    desc:"A young girl enters a mysterious spirit world and must find a way home.",
+    img:"https://image.tmdb.org/t/p/w500/39wmItIWsg5sZMyRUHLkWBcuVCM.jpg",
+    tag:"ANIME"
+  },
+  {
+    name:"Dune: Part Two",type:"Movie",year:"2024",rating:"8.5",
+    genre:"Sci-Fi · Adventure",
+    desc:"Paul Atreides unites with the Fremen while seeking revenge against those who destroyed his family.",
+    img:"https://image.tmdb.org/t/p/w500/1pdfLvkbY9ohJlCjQH2CZjjYVvJ.jpg",
+    tag:"ACTION"
+  },
+  {
+    name:"The Matrix",type:"Movie",year:"1999",rating:"8.7",
+    genre:"Sci-Fi · Action",
+    desc:"A computer hacker discovers the truth about the world he inhabits.",
+    img:"https://image.tmdb.org/t/p/w500/f89U3ADr1oiB1s9GkdPOEpXUk5H.jpg",
+    tag:"BINGE"
+  }
 ];
 
-let activeFilter="All";
-let activeTitle=null;
+let activeFilter = "All";
 
-function card(t){
- return `<article class="card" tabindex="0" role="button" aria-label="Open ${t.name}" onclick="openTitle('${t.name.replace(/'/g,"\\'")}')" onkeydown="if(event.key==='Enter')openTitle('${t.name.replace(/'/g,"\\'")}')">
- <div class="poster"><img loading="lazy" src="${t.img}" alt="${t.name} poster"><span class="tag">${t.tag}</span></div>
- <h3>${t.name}</h3>
- <div class="sub">${t.year} · ${t.type} · ★ ${t.rating}</div>
- </article>`;
+function fallbackPoster(title) {
+  const safeTitle = String(title).replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[ch]));
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="900" viewBox="0 0 600 900">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+        <stop stop-color="#43243f"/>
+        <stop offset=".55" stop-color="#171d32"/>
+        <stop offset="1" stop-color="#090b12"/>
+      </linearGradient>
+    </defs>
+    <rect width="600" height="900" fill="url(#g)"/>
+    <circle cx="470" cy="190" r="180" fill="#f0445e" opacity=".18"/>
+    <path d="M0 650 Q300 470 600 650 V900 H0Z" fill="#080a11" opacity=".65"/>
+    <text x="42" y="730" fill="#ff8293" font-family="Arial" font-size="24" font-weight="bold">BANKAI STREAM</text>
+    <text x="42" y="790" fill="white" font-family="Arial" font-size="42" font-weight="bold">${safeTitle}</text>
+  </svg>`;
+
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
 }
 
-function render(){
- const q=document.getElementById("search").value.toLowerCase();
- const filtered=titles.filter(t=>
-  (activeFilter==="All"||t.type===activeFilter)&&
-  (`${t.name} ${t.type} ${t.genre}`).toLowerCase().includes(q)
- );
- document.getElementById("catalog").innerHTML=filtered.map(card).join("");
- document.getElementById("empty").style.display=filtered.length?"none":"block";
- document.getElementById("movieGrid").innerHTML=titles.filter(t=>t.type==="Movie").slice(0,6).map(card).join("");
- document.getElementById("seriesGrid").innerHTML=titles.filter(t=>t.type==="Series").map(card).join("");
- document.getElementById("animeGrid").innerHTML=titles.filter(t=>t.type==="Anime").map(card).join("");
+function card(title) {
+  const article = document.createElement("article");
+  article.className = "card";
+  article.tabIndex = 0;
+  article.setAttribute("role","button");
+
+  article.innerHTML = `
+    <div class="poster">
+      <img loading="lazy" src="${title.img}" alt="${title.name} poster artwork">
+      <span class="tag">${title.tag}</span>
+    </div>
+    <h3></h3>
+    <div class="sub"></div>
+  `;
+
+  const posterImage = article.querySelector("img");
+
+  posterImage.addEventListener("error",() => {
+    posterImage.onerror = null;
+    posterImage.src = fallbackPoster(title.name);
+  });
+
+  article.querySelector("h3").textContent = title.name;
+  article.querySelector(".sub").textContent =
+    `${title.year} · ${title.type} · ★ ${title.rating}`;
+
+  article.addEventListener("click",() => openTitle(title.name));
+
+  article.addEventListener("keydown",event => {
+    if(event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      openTitle(title.name);
+    }
+  });
+
+  return article;
+}
+
+function fillGrid(elementId,items) {
+  const grid = document.getElementById(elementId);
+  grid.replaceChildren(...items.map(card));
+}
+
+function render() {
+  const query = document.getElementById("search").value.trim().toLowerCase();
+
+  const filtered = titles.filter(title => {
+    const matchesFilter =
+      activeFilter === "All" || title.type === activeFilter;
+
+    const searchable =
+      `${title.name} ${title.type} ${title.genre} ${title.year}`.toLowerCase();
+
+    return matchesFilter && searchable.includes(query);
+  });
+
+  fillGrid("catalog",filtered);
+
+  document.getElementById("empty").style.display =
+    filtered.length ? "none" : "block";
+
+  fillGrid("movieGrid",titles.filter(t => t.type === "Movie"));
+  fillGrid("seriesGrid",titles.filter(t => t.type === "Series"));
+  fillGrid("animeGrid",titles.filter(t => t.type === "Anime"));
 }
 
 document.getElementById("search").addEventListener("input",render);
 
-document.getElementById("filters").addEventListener("click",e=>{
- const b=e.target.closest("button[data-filter]");
- if(!b)return;
- activeFilter=b.dataset.filter;
- document.querySelectorAll(".filter").forEach(x=>x.classList.toggle("active",x===b));
- render();
+document.getElementById("filters").addEventListener("click",event => {
+  const button = event.target.closest("button[data-filter]");
+  if(!button) return;
+
+  activeFilter = button.dataset.filter;
+
+  document.querySelectorAll(".filter").forEach(item => {
+    item.classList.toggle("active",item === button);
+  });
+
+  render();
 });
 
-function openTitle(name){
- const t=titles.find(x=>x.name===name);
- if(!t)return;
- activeTitle=t;
- document.getElementById("modalImage").src=t.img;
- document.getElementById("modalImage").alt=t.name;
- document.getElementById("modalType").textContent=t.type;
- document.getElementById("modalTitle").textContent=t.name;
- document.getElementById("modalMeta").textContent=`${t.year}  ·  ★ ${t.rating}  ·  ${t.genre}`;
- document.getElementById("modalDescription").textContent=t.desc;
- document.getElementById("player").style.display="none";
- document.getElementById("modal").classList.add("open");
+function openTitle(name) {
+  const title = titles.find(item => item.name === name);
+  if(!title) return;
+
+  const modalImage = document.getElementById("modalImage");
+
+  modalImage.onerror = () => {
+    modalImage.onerror = null;
+    modalImage.src = fallbackPoster(title.name);
+  };
+
+  modalImage.src = title.img;
+  modalImage.alt = `${title.name} artwork`;
+
+  document.getElementById("modalType").textContent = title.type;
+  document.getElementById("modalTitle").textContent = title.name;
+  document.getElementById("modalMeta").textContent =
+    `${title.year} · ★ ${title.rating} · ${title.genre}`;
+  document.getElementById("modalDescription").textContent = title.desc;
+
+  document.getElementById("player").style.display = "none";
+  document.getElementById("modal").classList.add("open");
 }
 
-function closeModal(){
- document.getElementById("modal").classList.remove("open");
- const v=document.querySelector("video");
- v.pause();
- v.currentTime=0;
+function closeModal() {
+  document.getElementById("modal").classList.remove("open");
+
+  const video = document.querySelector("video");
+  video.pause();
+  video.currentTime = 0;
 }
 
-function playDemo(){
- document.getElementById("player").style.display="block";
- document.querySelector("video").play().catch(()=>toast("Demo video is ready. Press play to start."));
+function playDemo() {
+  document.getElementById("player").style.display = "block";
+
+  document.querySelector("video").play().catch(() => {
+    toast("Demo video is ready. Press play to start.");
+  });
 }
 
-function showFeatured(){
- openTitle("The Last Horizon");
+function showFeatured() {
+  openTitle("Inception");
 }
 
-function toast(msg){
- const t=document.getElementById("toast");
- t.textContent=msg;
- t.style.display="block";
- setTimeout(()=>t.style.display="none",2400);
+function toast(message) {
+  const element = document.getElementById("toast");
+  element.textContent = message;
+  element.style.display = "block";
+
+  window.clearTimeout(toast.timeout);
+
+  toast.timeout = window.setTimeout(() => {
+    element.style.display = "none";
+  },2400);
 }
 
-document.getElementById("modal").addEventListener("click",e=>{
- if(e.target.id==="modal")closeModal();
+document.getElementById("modal").addEventListener("click",event => {
+  if(event.target.id === "modal") closeModal();
 });
 
-document.addEventListener("keydown",e=>{
- if(e.key==="Escape")closeModal();
+document.addEventListener("keydown",event => {
+  if(event.key === "Escape") closeModal();
 });
 
 render();
 </script>
+
 </body>
 </html>
