@@ -8,8 +8,8 @@ spec:
       type: RuntimeDefault
 
   containers:
-    - name: ecommerce
-      image: "520819077072.dkr.ecr.ap-south-1.amazonaws.com/anil-docker:latest"
+    - name: naruto
+      image: nginx:alpine
       imagePullPolicy: Always
 
       securityContext:
@@ -20,9 +20,9 @@ spec:
             - ALL
 
       ports:
-        - containerPort: 3000
+        - containerPort: 8080
 
       readinessProbe:
         httpGet:
-          path: /healthz
-          port: 3000
+          path: /
+          port: 8080
