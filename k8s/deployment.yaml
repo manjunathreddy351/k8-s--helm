@@ -1,7 +1,7 @@
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: naruto
+  name: naruto0
 spec:
   replicas: 2
   selector:
