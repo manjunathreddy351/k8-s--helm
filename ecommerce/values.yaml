@@ -1,19 +1,20 @@
+
 replicaCount: 2
 
 image:
-  repository: 520819077072.dkr.ecr.ap-south-1.amazonaws.com/anil-docker
+  repository: manuu008/mysite
   tag: latest
   pullPolicy: Always
 
 service:
   type: ClusterIP
   port: 80
-  targetPort: 3000
+  targetPort: 8080
 
-containerPort: 3000
+containerPort: 8080
 
 ingress:
   enabled: true
   className: alb
-  host: myshop.anildevops.space
-  certificateArn: arn:aws:acm:ap-south-1:520819077072:certificate/7f145ef0-e4a0-4bdd-9ca5-8242687b4ac1
+  host: ""
+  certificateArn: ""
