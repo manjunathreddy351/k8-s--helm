@@ -1,6 +1,9 @@
 
 FROM nginx:alpine
 
+# Update Alpine packages to get security fixes
+RUN apk upgrade --no-cache
+
 COPY ecommerce/index.html /usr/share/nginx/html/index.html
 
 RUN printf 'server {\n\
